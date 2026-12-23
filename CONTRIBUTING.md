@@ -33,6 +33,10 @@ For details on how issues are triaged, labeled, and prioritized, see
    ```
    This rebuilds all contracts to wasm and extracts each contract's Soroban
    XDR interface spec into `docs/interfaces/`.  Commit the updated files.
+
+   If you are adding a new check kind to `policy-engine`, follow the
+   step-by-step guide in
+   [`docs/adding-a-check-kind.md`](./docs/adding-a-check-kind.md).
 6. **If you've bumped the workspace version in `Cargo.toml`**, add a corresponding entry to `CHANGELOG.md`. CI enforces this via `./scripts/check-changelog.sh`, which ensures every version bump is accompanied by a changelog entry.
 
    `CHANGELOG.md` is organized **per contract**: each contract crate has its
