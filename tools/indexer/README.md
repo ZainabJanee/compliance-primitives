@@ -203,6 +203,41 @@ The repository’s `prepublishOnly` hook runs typechecking, lint, build, and tes
 | `START_LEDGER` | `0` | Ledger to start from (0 = auto ~24h ago) |
 | `END_LEDGER` | `0` | Inclusive ledger limit for a bounded backfill; exits after indexing it (0 = poll indefinitely) |
 | `HEALTH_PORT` | _(unset)_ | TCP port for the health/metrics HTTP server (see [Health endpoint](#health-endpoint)); omit to disable |
+| `LOG_FORMAT` | `text` | Log output format: `text` (human-readable, default) or `json` (one JSON object per line; see [Logging](#logging)) |
+
+---
+
+## Logging
+
+By default the indexer writes human-readable plain-text lines to stdout/stderr.
+Set `LOG_FORMAT=json` to emit one structured JSON object per line instead —
+this is intended for shipping logs to aggregators (Loki, Elasticsearch,
+Datadog, CloudWatch, etc.) where plain text is hard to parse.
+
+```sh
+LOG_FORMAT=json npm start
+# or in Docker:
+docker run --rm -e LOG_FORMAT=json … compliance-indexer:latest
+```
+
+### JSON record schema
+
+Every JSON log line is a single object with these fields:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `timestamp` | `string` | ISO-8601 timestamp when the record was emitted |
+| `level` | `string` | Severity: `debug`, `info`, `warn`, or `error` |
+| `message` | `string` | Human-readable log message |
+| _context fields_ | _any_ | Additional structured fields attached to the log call (e.g. `ledger`, `contractId`, `eventType`, `error`), merged at the top level |
+
+Example line:
+
+```json
+{"timestamp":"2026-09-27T06:00:00.000Z","level":"info","message":"poll complete","lastLedger":1234567,"eventsIndexed":12}
+```
+
+Any unrecognised `LOG_FORMAT` value falls back to `text`.
 
 ---
 

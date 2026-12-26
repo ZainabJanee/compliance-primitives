@@ -20,6 +20,8 @@ export interface Config {
   startLedger: number;
   /** Stop after indexing this ledger; 0 keeps polling indefinitely. */
   endLedger: number;
+  /** Output format for indexer logs: plain text (default) or structured JSON. */
+  logFormat: "text" | "json";
 }
 
 const CONTRACT_ID = /^C[A-Z2-7]{55}$/;
@@ -56,6 +58,13 @@ function positiveInteger(name: string, raw: string | undefined, fallback: number
   return value;
 }
 
+function logFormat(raw: string | undefined): "text" | "json" {
+  const value = raw?.trim().toLowerCase();
+  if (!value) return "text";
+  if (value === "text" || value === "json") return value;
+  throw new Error(`Invalid indexer configuration: LOG_FORMAT must be "text" or "json"`);
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const rpcUrl = required("RPC_URL", env);
   try {
@@ -90,5 +99,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     pollIntervalMs: positiveInteger("POLL_INTERVAL_MS", env.POLL_INTERVAL_MS, 5000),
     startLedger,
     endLedger,
+    logFormat: logFormat(env.LOG_FORMAT),
   };
 }
