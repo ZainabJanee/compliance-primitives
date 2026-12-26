@@ -44,11 +44,7 @@
     "dev": "tsx src/index.ts start",
     "query": "node dist/index.js query",
     "query:dev": "tsx src/index.ts query",
-    "history": "node dist/index.js history",
-    "history:dev": "tsx src/index.ts history",
-    "export": "node dist/index.js export",
-    "export:dev": "tsx src/index.ts export",
-    "test": "tsx --test src/decoder.test.ts"
+    "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {
     "sql.js": "^1.12.0"
