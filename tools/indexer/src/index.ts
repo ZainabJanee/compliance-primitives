@@ -5,10 +5,14 @@
  * Subcommands:
  *   start   (default) — start the indexer poll loop
  *   query   — query indexed compliance events by address
+ *   history — full compliance history for an address across all contracts
+ *   export  — export indexed events (e.g. `export --format csv`)
  *
  * Usage:
  *   node dist/index.js start
  *   node dist/index.js query --address G...
+ *   node dist/index.js history --address G...
+ *   node dist/index.js export --format csv
  *   npm run start
  *   npm run query -- --address G...
  *
@@ -128,6 +132,16 @@ const subcommand = process.argv[2];
 if (subcommand === "query") {
   // Pass remaining args after the subcommand name
   runQuery(process.argv.slice(3)).catch((err) => {
+    console.error("Fatal:", err);
+    process.exit(1);
+  });
+} else if (subcommand === "history") {
+  runHistory(process.argv.slice(3)).catch((err) => {
+    console.error("Fatal:", err);
+    process.exit(1);
+  });
+} else if (subcommand === "export") {
+  runExport(process.argv.slice(3)).catch((err) => {
     console.error("Fatal:", err);
     process.exit(1);
   });
